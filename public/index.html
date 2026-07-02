@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HookGen — Stop the scroll</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #12140f;
+    --panel: #1b1e16;
+    --line: #2c3025;
+    --text: #ececE4;
+    --muted: #8b9280;
+    --accent: #d4ff5f;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 48px 20px 80px;
+  }
+
+  header { margin-bottom: 36px; }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: 40px;
+    line-height: 1.05;
+    margin: 0 0 12px;
+    font-weight: 700;
+  }
+
+  p.sub {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 46ch;
+    line-height: 1.5;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+    margin-top: 28px;
+  }
+
+  label {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    margin-top: 18px;
+  }
+  label:first-child { margin-top: 0; }
+
+  input[type="text"], select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+  }
+
+  input[type="text"]:focus, select:focus, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+
+  button {
+    width: 100%;
+    margin-top: 24px;
+    background: var(--accent);
+    color: #12140f;
+    border: none;
+    padding: 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.08s ease;
+  }
+  button:hover { transform: translateY(-1px); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .results { margin-top: 28px; display: none; }
+  .results.show { display: block; }
+
+  .hook {
+    display: flex;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .hook:last-child { border-bottom: none; }
+
+  .hook-num {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--accent);
+    font-size: 13px;
+    flex-shrink: 0;
+    width: 20px;
+    padding-top: 2px;
+  }
+
+  .hook-text { font-size: 16px; line-height: 1.5; flex: 1; }
+
+  .copy-btn {
+    width: auto;
+    margin: 0;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 4px 10px;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    border-radius: 6px;
+    flex-shrink: 0;
+    height: fit-content;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .status {
+    margin-top: 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .status.error { color: #ff8a65; }
+
+  footer {
+    margin-top: 40px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">05 hooks / one topic</div>
+      <h1>Give the algorithm<br>a reason to stop.</h1>
+      <p class="sub">Type what your video is about. Get 5 scroll-stopping hooks and captions, written for the platform you're posting to.</p>
+    </header>
+
+    <div class="panel">
+      <label for="topic">Your topic</label>
+      <input type="text" id="topic" placeholder="e.g. morning routine that actually works" maxlength="200">
+
+      <div class="row">
+        <div>
+          <label for="platform">Platform</label>
+          <select id="platform">
+            <option>TikTok</option>
+            <option>Instagram Reels</option>
+            <option>YouTube Shorts</option>
+          </select>
+        </div>
+        <div>
+          <label for="tone">Tone</label>
+          <select id="tone">
+            <option>Punchy / bold</option>
+            <option>Funny</option>
+            <option>Emotional / relatable</option>
+            <option>Educational</option>
+            <option>Controversial / opinionated</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="generateBtn">Generate hooks</button>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="results" id="results"></div>
+
+    <footer>5 free generations per day · built with HookGen</footer>
+  </div>
+
+<script>
+  const btn = document.getElementById('generateBtn');
+  const statusEl = document.getElementById('status');
+  const resultsEl = document.getElementById('results');
+
+  btn.addEventListener('click', async () => {
+    const topic = document.getElementById('topic').value.trim();
+    const platform = document.getElementById('platform').value;
+    const tone = document.getElementById('tone').value;
+
+    if (!topic) {
+      statusEl.textContent = 'Type a topic first.';
+      statusEl.className = 'status error';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Writing...';
+    statusEl.textContent = '';
+    statusEl.className = 'status';
+    resultsEl.classList.remove('show');
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic, platform, tone })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        statusEl.textContent = data.error || 'Something went wrong.';
+        statusEl.className = 'status error';
+        return;
+      }
+
+      const lines = data.result
+        .split('\n')
+        .map(l => l.replace(/^\d+[\.\)]\s*/, '').trim())
+        .filter(l => l.length > 0);
+
+      resultsEl.innerHTML = lines.map((line, i) => `
+        <div class="hook">
+          <div class="hook-num">${String(i + 1).padStart(2, '0')}</div>
+          <div class="hook-text">${line}</div>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.querySelector('.hook-text').textContent)">copy</button>
+        </div>
+      `).join('');
+      resultsEl.classList.add('show');
+
+    } catch (err) {
+      statusEl.textContent = 'Network error. Try again.';
+      statusEl.className = 'status error';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Generate hooks';
+    }
+  });
+</script>
+</body>
+</html>
