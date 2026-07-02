@@ -5,7 +5,8 @@
 
 require('dotenv').config();
 const express = require('express');
-const fetch = require('node-fetch');
+// Uses Node's built-in fetch (Node 18+) instead of the node-fetch package,
+// which was causing "Premature close" errors on some hosts.
 
 const app = express();
 app.use(express.json());
@@ -79,3 +80,4 @@ Give me exactly 5 options. Each should be one punchy line (under 15 words) desig
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`HookGen running on port ${PORT}`));
+
